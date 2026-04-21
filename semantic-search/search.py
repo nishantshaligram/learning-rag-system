@@ -38,3 +38,39 @@ faiss.normalize_L2(embeddings)
 index.add(embeddings.astype(np.float32))
 print(f"Index built with {index.ntotal} vectors\n")
 
+
+# ── 5. Search function ────────────────────────────────────────────────────────
+def search(query, top_k=3):
+    # Embed the query using the same model
+    query_vector = model.encode([query])
+    faiss.normalize_L2(query_vector)
+
+    # Search the index
+    scores, indices = index.search(query_vector.astype(np.float32), top_k)
+
+    results = []
+    for score, idx in zip(scores[0], indices[0]):
+        results.append({
+            "score": float(score),
+            "filename": docs[idx]["filename"],
+            "text": docs[idx]["text"]
+        })
+    return results
+
+# ── 6. Interactive query loop ─────────────────────────────────────────────────
+print("Semantic search ready. Type a query (or 'quit' to exit)\n")
+
+while True:
+    query = input("Query: ").strip()
+    if query.lower() in ("quit", "exit", "q"):
+        break
+    if not query:
+        continue
+
+    results = search(query, top_k=3)
+    print(f"\nTop {len(results)} results for: '{query}'")
+    print("─" * 50)
+    for i, r in enumerate(results, 1):
+        print(f"\n#{i}  [{r['filename']}]  similarity: {r['score']:.4f}")
+        print(r['text'][:300] + ("..." if len(r['text']) > 300 else ""))
+    print()
