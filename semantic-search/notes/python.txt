@@ -1,0 +1,1 @@
+Python is a high-level, interpreted programming language known for its clear syntax and readability. It supports multiple programming paradigms including procedural, object-oriented, and functional programming. Python is widely used in data science, machine learning, web development, and automation.
